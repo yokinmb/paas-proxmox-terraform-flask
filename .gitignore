@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+workspaces/
+deployments.json
+demo-site/
+.terraform/
+.terraform.lock.hcl
+*.tfstate*
+*.tfvars
+*.tfvars.json

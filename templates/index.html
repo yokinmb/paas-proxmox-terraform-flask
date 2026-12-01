@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PaaS Cloud — Déploiement d'applications</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="nav-left">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">MyCloud PaaS</span>
+          <span class="brand-sub">Hébergement privé sur Proxmox VE</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navigation">
+        <button class="nav-tab active" data-view="apps" type="button">Mes applications</button>
+        <button class="nav-tab" data-view="infra" type="button">Serveur &amp; Réseau</button>
+      </nav>
+
+      <div class="nav-right">
+        <div class="server-pill" title="Serveur Proxmox connecté">
+          <span class="status-dot online"></span>
+          <span id="nav-node">Serveur prêt</span>
+        </div>
+        <button id="theme-btn" class="theme-btn" type="button" title="Mode sombre / clair" aria-label="Changer le thème">
+          <svg id="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <!-- VUE PRINCIPALE : DÉPLOYER + MES APPLICATIONS -->
+    <section id="view-apps" class="view active">
+      <!-- Bandeau d'accueil / résumé -->
+      <div class="hero-strip">
+        <div class="hero-copy">
+          <h1>Déployez votre projet GitHub en un clic</h1>
+          <p>Choisissez votre technologie, collez le lien du dépôt et accédez à votre site en ligne automatiquement.</p>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-pill">
+            <span class="stat-num" id="st-online">0</span>
+            <span class="stat-lbl">En ligne</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-num" id="st-building">0</span>
+            <span class="stat-lbl">En cours</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-num" id="st-ips">21</span>
+            <span class="stat-lbl">IPs libres</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- COLONNE GAUCHE : FORMULAIRE INTUITIF -->
+        <aside class="deploy-card">
+          <div class="card-header">
+            <h2>Nouvelle application</h2>
+            <span class="badge-step">Prêt en ~1 min</span>
+          </div>
+
+          <form id="deploy-form">
+            <div class="field">
+              <label for="app_name">1. Nom du projet</label>
+              <input id="app_name" name="app_name" type="text" placeholder="ex: mon-site-web"
+                     required pattern="[a-z][a-z0-9-]{2,29}" autocomplete="off">
+              <span class="help">Lettres minuscules, chiffres et tirets uniquement (min. 3 caractères)</span>
+            </div>
+
+            <div class="field">
+              <label for="github_url">2. Lien du dépôt GitHub</label>
+              <div class="url-box">
+                <input id="github_url" name="github_url" type="url"
+                       placeholder="https://github.com/utilisateur/mon-projet" required autocomplete="off">
+                <span id="url-badge" class="url-badge"></span>
+              </div>
+              <div class="branch-inline">
+                <label for="branch">Branche :</label>
+                <input id="branch" name="branch" type="text" value="main" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>3. Technologie utilisée</label>
+              <div class="fw-grid">
+                <label class="fw-card">
+                  <input type="radio" name="framework" value="flask" checked>
+                  <div class="fw-inner">
+                    <span class="fw-icon c-flask">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg>
+                    </span>
+                    <span class="fw-name">Flask</span>
+                  </div>
+                </label>
+
+                <label class="fw-card">
+                  <input type="radio" name="framework" value="django">
+                  <div class="fw-inner">
+                    <span class="fw-icon c-django">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
+                    </span>
+                    <span class="fw-name">Django</span>
+                  </div>
+                </label>
+
+                <label class="fw-card">
+                  <input type="radio" name="framework" value="nodejs">
+                  <div class="fw-inner">
+                    <span class="fw-icon c-node">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"/></svg>
+                    </span>
+                    <span class="fw-name">Node.js</span>
+                  </div>
+                </label>
+
+                <label class="fw-card">
+                  <input type="radio" name="framework" value="laravel">
+                  <div class="fw-inner">
+                    <span class="fw-icon c-laravel">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                    </span>
+                    <span class="fw-name">Laravel</span>
+                  </div>
+                </label>
+
+                <label class="fw-card">
+                  <input type="radio" name="framework" value="static">
+                  <div class="fw-inner">
+                    <span class="fw-icon c-static">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    </span>
+                    <span class="fw-name">Statique</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>4. Type d'hébergement</label>
+              <div class="mode-grid">
+                <label class="mode-card">
+                  <input type="radio" name="machine_type" value="lxc" checked>
+                  <div class="mode-inner">
+                    <div class="mode-top">
+                      <strong>Conteneur LXC</strong>
+                      <span class="pill-fast">Recommandé</span>
+                    </div>
+                    <span>Rapide et léger</span>
+                  </div>
+                </label>
+                <label class="mode-card">
+                  <input type="radio" name="machine_type" value="vm">
+                  <div class="mode-inner">
+                    <div class="mode-top">
+                      <strong>Machine Virtuelle</strong>
+                    </div>
+                    <span>Serveur dédié complet</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>5. Puissance souhaitée</label>
+              <div class="size-grid">
+                <label class="size-card">
+                  <input type="radio" name="size" value="small" checked>
+                  <div class="size-inner">
+                    <strong>Léger</strong>
+                    <span>1 CPU · 1 Go RAM</span>
+                  </div>
+                </label>
+                <label class="size-card">
+                  <input type="radio" name="size" value="medium">
+                  <div class="size-inner">
+                    <strong>Standard</strong>
+                    <span>2 CPU · 2 Go RAM</span>
+                  </div>
+                </label>
+                <label class="size-card">
+                  <input type="radio" name="size" value="large">
+                  <div class="size-inner">
+                    <strong>Puissant</strong>
+                    <span>4 CPU · 4 Go RAM</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div id="form-error" class="alert-error" hidden></div>
+
+            <button id="submit-btn" class="btn-deploy" type="submit">
+              <span>Déployer mon application</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </form>
+        </aside>
+
+        <!-- COLONNE DROITE : LISTE DES APPLICATIONS -->
+        <div class="apps-column">
+          <div class="apps-toolbar">
+            <div class="search-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input id="search-input" type="search" placeholder="Rechercher une application...">
+            </div>
+            <div class="filter-tabs" id="filter-tabs">
+              <button class="f-tab active" data-filter="all" type="button">Toutes</button>
+              <button class="f-tab" data-filter="en ligne" type="button">En ligne</button>
+              <button class="f-tab" data-filter="building" type="button">En cours</button>
+              <button class="f-tab" data-filter="échec" type="button">Erreurs</button>
+            </div>
+          </div>
+
+          <div id="apps-list" class="apps-list">
+            <div class="empty-card">Chargement des applications...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE INFRASTRUCTURE & RÉSEAU (POUR ADMIN / JURY) -->
+    <section id="view-infra" class="view">
+      <div class="infra-cards">
+        <div class="info-box">
+          <span class="info-k">Serveur Proxmox</span>
+          <strong id="inf-node">pve</strong>
+          <small id="inf-endpoint">—</small>
+        </div>
+        <div class="info-box">
+          <span class="info-k">Stockage disques</span>
+          <strong id="inf-storage">local-lvm</strong>
+          <small>Template VM ID : <span id="inf-vmid">9000</span></small>
+        </div>
+        <div class="info-box">
+          <span class="info-k">Réseau &amp; Passerelle</span>
+          <strong id="inf-bridge">vmbr0</strong>
+          <small>Gateway : <span id="inf-gateway">—</span></small>
+        </div>
+        <div class="info-box">
+          <span class="info-k">Adresses IP utilisées</span>
+          <strong><span id="inf-ip-used">0</span> / <span id="inf-ip-total">21</span></strong>
+          <small>Temps moyen : <span id="inf-avg">—</span></small>
+        </div>
+      </div>
+
+      <div class="ip-panel">
+        <div class="ip-panel-head">
+          <h2>État du pool d'adresses IP</h2>
+          <span>Attribution automatique et libération lors de la suppression</span>
+        </div>
+        <div id="ip-grid" class="ip-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL JOURNAL SIMPLIFIÉ + DÉTAILS -->
+  <div id="logs-modal" class="modal" hidden>
+    <div class="modal-box modal-logs">
+      <div class="modal-head">
+        <div class="modal-title">
+          <h3 id="m-app-name">Application</h3>
+          <span id="m-app-status"></span>
+        </div>
+        <div class="modal-head-btns">
+          <button id="m-copy-logs" class="btn-outline" type="button">Copier</button>
+          <button id="m-close-logs" class="btn-outline" type="button">Fermer</button>
+        </div>
+      </div>
+      <div id="m-steps" class="modal-steps"></div>
+      <pre id="m-logs-body" class="logs-console"></pre>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMATION SUPPRESSION -->
+  <div id="delete-modal" class="modal" hidden>
+    <div class="modal-box modal-confirm">
+      <div class="warn-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      </div>
+      <h3>Supprimer cette application ?</h3>
+      <p id="del-msg">Cette action va arrêter et supprimer définitivement le serveur sur Proxmox.</p>
+      <div class="confirm-btns">
+        <button id="del-cancel" class="btn-outline" type="button">Annuler</button>
+        <button id="del-confirm" class="btn-delete-solid" type="button">Oui, supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box" class="toast-box" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
